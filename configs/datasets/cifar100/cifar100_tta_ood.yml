@@ -55,7 +55,7 @@ ood_dataset:
 
 
   farood:
-    datasets: [mnist, svhn, texture, places365, patched_id]
+    datasets: [mnist, svhn, texture, places365]
 
     mnist:
       data_dir: ./data/images_classic/
