@@ -1,5 +1,4 @@
-openood-results
-res
+.envrc
 
 # ignore some temp/test files
 _test_*
