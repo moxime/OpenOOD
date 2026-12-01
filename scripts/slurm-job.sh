@@ -132,3 +132,6 @@ python main.py --config configs/datasets/$dataset/$dataset.yml \
        --pipeline.ood_period 1. \
        --pipeline.ood_ratio 0.1 \
        "$@"
+
+echo job "$SLURM_JOB_ID [$dataset $network $method] $@" >> results/$USER/$git_branch/finished_jobs
+
