@@ -129,8 +129,6 @@ python main.py --config configs/datasets/$dataset/$dataset.yml \
        --network.checkpoint $ckpt \
        --seed $seed \
        --mark $SLURM_JOB_ID \
-       --pipeline.ood_period 1. \
-       --pipeline.ood_ratio 0.1 \
        "$@"
 
 echo job "$SLURM_JOB_ID [$dataset $network $method] $@" >> results/$USER/$git_branch/finished_jobs
