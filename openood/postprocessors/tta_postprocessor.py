@@ -241,6 +241,9 @@ class TTAPostprocessor(BasePostprocessor):
 
         """
         n = 0
+        if where not in self.pad_buffers:
+            return 0
+
         for x, s, y in zip(data, conf, pred):
             n += self.pad_buffers[where].append(data=x, pred=y, conf=s, where=where)
 
@@ -325,7 +328,7 @@ class TTAPostprocessor(BasePostprocessor):
 
     def epoch_sumup(self, data, conf, pred, delta_pad, num_chunk, epoch, epochs):
 
-        n_pad = len(self.pad_buffers['self'])
+        n_pad = len(self.pad_buffers.get('self', '--'))
         r = (conf < 0).float().mean()
 
         min_conf = conf.min()
