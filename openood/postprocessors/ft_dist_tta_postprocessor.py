@@ -91,7 +91,8 @@ class DistTTAPostprocessor(FTTTAPostprocessor):
             t = np.quantile(conf['id'], 0.05)
             self.recorder.event('self_threshold', '{:.4g} @ [{}]'.format(t, stop_epoch))
             self.pad_thresholds['self'] = t
-            self.pad_buffers['self'].threshold = t
+            if 'self' in self.pad_buffers:
+                self.pad_buffers['self'].threshold = t
 
         config_save_path = os.path.join(self.config.output_dir, 'config.yml')
         with open(config_save_path, 'w') as f:
