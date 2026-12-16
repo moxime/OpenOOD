@@ -47,16 +47,18 @@ class DistTTAPostprocessor(FTTTAPostprocessor):
 
         inference_on_val = inference_on_val_threshold or inference_on_val_iterations
 
-        outputs = super().setup(net, id_loader_dict, id_ood_loader_dict, inference_on_val=inference_on_val)
+        if inference_on_val:
+            outputs = super().setup(net, id_loader_dict, id_ood_loader_dict, inference_on_val=inference_on_val)
+            preds, confs, labels = outputs
 
         stop_epoch = self.switch_phase
+
         if inference_on_val_iterations:
 
             criteria = self.stop_iteration.split('_')[1]
             func_min_max = {'max': max, 'min': min}[self.stop_iteration.split('_')[0]]
             assert criteria in ('fisher', 'fpr95'), '{} criteria not implemented'.format(criteria)
             # outputs is (pred[epoch], conf[epoh], label[epoch])
-            preds, confs, labels = outputs
 
             metrics = {}
             for epoch in preds:
@@ -83,7 +85,11 @@ class DistTTAPostprocessor(FTTTAPostprocessor):
             self.recorder.event('max_fisher', '{:.4g} @ [{}]'.format(metrics[stop_epoch], stop_epoch))
 
         if inference_on_val_threshold:
-            t = np.quantile(outputs[1][stop_epoch], 0.1)
+            epoch = stop_epoch
+            label = labels[epoch]
+            idx = {'id': label >= 0, 'ood': label < 0}
+            conf = {_: confs[epoch][idx[_]] for _ in idx}
+            t = np.quantile(conf['id'], 0.05)
             self.recorder.event('self_threshold', '{:.4g} @ [{}]'.format(t, stop_epoch))
             self.pad_thresholds['self'] = t
             self.pad_buffers['self'].threshold = t
@@ -115,7 +121,7 @@ class DistTTAPostprocessor(FTTTAPostprocessor):
 
     def adaptation_loss(self, logits, features, net):
 
-        return features.square().sum(-1)
+        return features.square().mean(-1)
 
     def losses_weight(self, conf=0., where='id', epoch=0, epochs=0, **kw):
         """ return id_loss_weight, adaptation_loss_weight for sample x
